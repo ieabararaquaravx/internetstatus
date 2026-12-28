@@ -1,34 +1,28 @@
 name: Monitorar links e publicar site
-
 on:
-  schedule:
-    - cron: "2-59/5 * * * *"
   workflow_dispatch:
-
+  schedule:
+    - cron: '2-59/5 * * * *'
 permissions:
   contents: write
-
 concurrency:
   group: internetstatus-monitor
   cancel-in-progress: false
-
 jobs:
   monitor:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar arquivos
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: main
-
-      - name: Verificar links
+          persist-credentials: true
+      - name: Testar e atualizar historico
         run: python3 probe.py
-
       - name: Salvar resultados
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add status.json
+          git add status.json data/
           if ! git diff --cached --quiet; then
             git commit -m "Atualizar status dos links"
             git push
