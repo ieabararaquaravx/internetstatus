@@ -1,15 +1,10 @@
-# IEAB Internet Status
+# IEAB Internet Status - histórico de 90 dias
 
-Painel público de disponibilidade das portas TCP 8443 dos links Algar e Vivo. Não mede velocidade, perda de pacotes ou navegação. Nenhuma senha é armazenada ou utilizada.
+Substitua `index.html`, `probe.py` e `.github/workflows/monitor.yml` pelos arquivos deste pacote. **Não substitua o `status.json` existente**, pois o script migrará o histórico atual na primeira execução. Não precisa enviar a pasta `data`: o monitor criará os JSON mensais automaticamente.
 
-## Instalação
-1. No GitHub da organização/usuário `ieabararaquaravx`, crie o repositório público `internetstatus`.
-2. Envie o **conteúdo** deste pacote para a raiz da branch `main`, incluindo `.github/workflows/monitor.yml`.
-3. Em **Settings > Actions > General > Workflow permissions**, habilite **Read and write permissions**, caso o workflow não consiga gravar `status.json`.
-4. Em **Settings > Pages > Build and deployment > Source**, selecione **GitHub Actions**.
-5. Em **Actions > Monitorar links e publicar site > Run workflow**, execute uma vez.
-6. Abra `https://ieabararaquaravx.github.io/internetstatus/` após a publicação.
+1. GitHub Actions: Settings > Actions > General > Workflow permissions: Read and write permissions.
+2. GitHub Pages: manter Deploy from a branch, `main`, `/ (root)`.
+3. Executar `Monitorar links e publicar site` manualmente uma vez. Conferir os arquivos `data/AAAA-MM.json`.
+4. O painel lê os arquivos mensais. O GitHub Pages precisa republicar os commits do bot; caso não aconteça, será necessário adicionar publicação explícita no workflow.
 
-O agendamento é a cada 5 minutos, mas pode atrasar. O histórico conserva até 288 amostras. Se as verificações externas forem bloqueadas por firewall ou whitelist do ER605, o resultado será indisponível mesmo com o link funcionando. Não abra o acesso administrativo a toda a internet para corrigir isso; prefira monitoramento por agente interno ou endpoint dedicado.
-
-**Segurança:** expor o login do roteador na internet aumenta o risco de ataques. Prefira VPN para administração e use um serviço de monitoramento dedicado para status público.
+Cada arquivo `data/AAAA-MM.json` contém amostras compactas `[epoch_utc, algar_up, algar_ms, vivo_up, vivo_ms]`. O script remove amostras mais antigas que 90 dias dos arquivos ativos. O Git mantém versões antigas no histórico de commits. O cron do GitHub Actions é de melhor esforço e não garante periodicidade exata. O gráfico usa lacunas para intervalos sem medição superiores a 20 minutos.
